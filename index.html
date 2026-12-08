@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inscrição | The Future School 4.0</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#06091a;color:#f4f7ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,calc(100vh * 0.565),46vw);min-height:100vh}
+.panel{padding:clamp(25px,5vw,65px);align-self:center;justify-self:center;width:100%;max-width:700px}
+.logo{display:block;width:clamp(210px,22vw,300px);height:auto;margin:0 0 26px}
+h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.06;letter-spacing:-.045em;margin:0 0 28px}
+.art{background:#020107 none center / cover no-repeat;position:sticky;top:0;height:100vh}
+form,.row{display:grid;gap:14px}
+.row{grid-template-columns:1fr 92px}
+label{display:grid;gap:6px;font-size:.86rem;font-weight:650}
+input,select,textarea,button{font:inherit;min-width:0;width:100%;border-radius:9px}
+input,select,textarea{border:1px solid #34405f;padding:11px 12px;background:#111830;color:inherit}
+textarea{resize:vertical;min-height:60px}
+:focus-visible{outline:2px solid #49f0fe;outline-offset:3px}
+button{border:0;background:#47e9f6;color:#061225;font-weight:800;padding:13px;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend{font-weight:750;margin-bottom:6px}
+.secundario{color:#71edf8;background:transparent;border:1px solid #415a78}
+small{color:#b9c5de;min-height:1em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cursos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+.curso{border:1px solid #2b3656;border-radius:14px;padding:14px;background:#0c1330;display:grid;gap:8px;align-content:start;transition:border-color .15s,opacity .15s}
+.curso.escolhido{border-color:#47e9f6;box-shadow:inset 0 0 0 1px #47e9f6}
+.curso.bloqueado{opacity:.45}
+.curso h3{margin:0;font-size:1.02rem;line-height:1.25}
+.faixa{margin:0;color:#b9c5de;font-size:.8rem}
+.preco{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.preco strong{font-size:1.05rem}
+.selo{font:700 .64rem ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:#ffb547;border:1px solid #6b4a1c;background:#241906;border-radius:6px;padding:3px 7px}
+.depois{color:#8f9cbb;font-size:.76rem;min-height:0}
+.turmas-curso{display:grid;gap:6px}
+.opcao{display:flex;gap:9px;align-items:flex-start;font-weight:500;font-size:.84rem;line-height:1.35;padding:8px 10px;border:1px solid #2a3553;border-radius:9px;cursor:pointer}
+.opcao input{width:auto;margin:2px 0 0;accent-color:#47e9f6}
+.opcao:has(input:checked){border-color:#47e9f6;background:#0f2238}
+.opcao:has(input:disabled){cursor:not-allowed}
+.limpar{width:auto;justify-self:start;padding:5px 11px;font-size:.8rem}
+.aviso{margin:0;color:#ffcf8a;font-size:.8rem}
+#resumo-escolha{display:block;margin-top:10px;font-weight:650;color:#d8e2f8}
+#revisao{outline:none}
+#revisao dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
+#revisao dd{margin:0;overflow-wrap:anywhere}
+#resumo-cursos{padding-left:1.25rem;line-height:1.6}
+#revisao .acoes{display:grid;gap:10px}
+#erro-revisao{color:#ffb8c6}
+#erro{color:#ffb8c6;margin:0}
+#sucesso p{line-height:1.55;color:#c6d0e9}
+[hidden]{display:none!important}
+#carregando{margin:0;color:#b9c5de;grid-column:1/-1}
+@media(max-width:760px){main{display:flex;flex-direction:column}.art{position:relative;order:-1;width:100%;height:auto;aspect-ratio:1;background-size:cover;background-position:center;max-width:450px;align-self:center}.logo{width:clamp(180px,55vw,240px);margin-bottom:20px}.panel{width:100%;max-width:680px;padding-top:12px}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel" aria-labelledby="titulo">
+<img class="logo" alt="The Future School 4.0" hidden>
+<h1 id="titulo">Inscrição para os cursos de férias</h1>
+<form id="inscricao" novalidate>
+  <div class="row">
+    <label>Nome do aluno<input name="nome" required maxlength="120"></label>
+    <label>Idade<input name="idade" type="number" min="5" max="17" step="1" required></label>
+  </div>
+  <fieldset>
+    <legend>Cursos e turmas</legend>
+    <small id="lote">&nbsp;</small>
+    <div class="cursos"><p id="carregando">Carregando cursos…</p></div>
+    <small id="resumo-escolha" aria-live="polite">Nenhum curso escolhido ainda.</small>
+  </fieldset>
+  <label>Nome do responsável<input name="responsavel" autocomplete="name" required maxlength="120"></label>
+  <label>CPF do responsável<input name="cpf" inputmode="numeric" required maxlength="14" autocomplete="off" aria-describedby="uso-cpf"></label>
+  <small id="uso-cpf">A equipe comercial usa o CPF para gerar o link de pagamento.</small>
+  <label>Telefone / WhatsApp<input name="telefone" type="tel" autocomplete="tel" required maxlength="25"></label>
+  <label>E-mail do responsável<input name="email" type="email" autocomplete="email" required maxlength="180"></label>
+  <label>Onde conheceu a Colônia?
+    <select name="origem" required>
+      <option value="">Escolha uma opção</option>
+    </select>
+  </label>
+  <label id="campo-outro" hidden>Conte onde conheceu<input name="origemOutro" maxlength="120"></label>
+  <label>Observações (opcional)<textarea name="observacoes" maxlength="500"></textarea></label>
+  <p id="erro" role="alert" hidden></p>
+  <button type="submit" disabled>Finalizar</button>
+</form>
+<section id="revisao" aria-labelledby="titulo-revisao" hidden>
+<h2 id="titulo-revisao" tabindex="-1">Confira a inscrição</h2>
+<dl id="resumo-dados"></dl>
+<h3>Cursos selecionados</h3>
+<ul id="resumo-cursos"></ul>
+<p><strong id="resumo-total"></strong></p>
+<p id="resumo-interesse" hidden>Interesse em Minecraft Engenharia registrado à parte.</p>
+<p id="erro-revisao" role="alert" hidden></p>
+<div class="acoes">
+  <button type="button" id="confirmar">Confirmar e enviar inscrição</button>
+  <button type="button" id="voltar" class="secundario">Voltar e editar</button>
+</div>
+</section>
+<div id="sucesso" role="status" tabindex="-1" hidden>
+<h2>Recebemos sua inscrição!</h2>
+<p>Em breve você receberá nosso contato. Obrigado por escolher a The Future School/Palmas.</p>
+<button type="button" id="nova">Inscrever outro aluno</button>
+</div>
+</section>
+<div class="art" role="img" aria-label="Personagens dos cursos de férias"></div>
+</main>
+<script>
+const form = document.querySelector('form');
+const botao = document.querySelector('#confirmar');
+const voltar = document.querySelector('#voltar');
+const revisao = document.querySelector('#revisao');
+const erroRevisao = document.querySelector('#erro-revisao');
+const erro = document.querySelector('#erro');
+const sucesso = document.querySelector('#sucesso');
+const resumoEscolha = document.querySelector('#resumo-escolha');
+const campoOutro = document.querySelector('#campo-outro');
+const moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
+let dadosRevisados;
+let pedido = crypto.randomUUID();
+
+function cpfValido_(cpf) {
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+  for (const tamanho of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < tamanho; i++) soma += Number(cpf[i]) * (tamanho + 1 - i);
+    if ((soma * 10 % 11) % 10 !== Number(cpf[tamanho])) return false;
+  }
+  return true;
+}
+
+function turmasMarcadas() {
+  return [...form.querySelectorAll('.curso input[type="radio"]:checked')];
+}
+
+function atualizarCursos() {
+  const campoIdade = form.elements.idade.value;
+  const idade = Number(campoIdade);
+  for (const card of form.querySelectorAll('.curso')) {
+    const minima = Number(card.dataset.min);
+    const maxima = Number(card.dataset.max);
+    const fora = campoIdade !== '' && (idade < minima || idade > maxima);
+    card.classList.toggle('bloqueado', fora);
+    const aviso = card.querySelector('.aviso');
+    aviso.hidden = !fora;
+    aviso.textContent = fora ? 'Para alunos de ' + minima + ' a ' + maxima + ' anos.' : '';
+    for (const input of card.querySelectorAll('input')) {
+      input.disabled = fora;
+      if (fora) input.checked = false;
+    }
+    const marcado = card.querySelector('input:checked');
+    card.classList.toggle('escolhido', Boolean(marcado));
+    const limpar = card.querySelector('.limpar');
+    if (limpar) limpar.hidden = !marcado;
+  }
+  const marcadas = turmasMarcadas();
+  const total = marcadas.reduce((soma, opcao) => soma + Number(opcao.dataset.valor || 0), 0);
+  const comValor = marcadas.every(opcao => opcao.dataset.valor);
+  resumoEscolha.textContent = !marcadas.length ? 'Nenhum curso escolhido ainda.' :
+    marcadas.length + (marcadas.length > 1 ? ' cursos escolhidos' : ' curso escolhido') + ' · ' +
+    (comValor ? 'Total ' + moeda.format(total / 100) : 'valor a confirmar com a escola');
+}
+
+form.addEventListener('click', event => {
+  const limpar = event.target.closest('.limpar');
+  if (!limpar) return;
+  const card = limpar.closest('.curso');
+  for (const input of card.querySelectorAll('input')) input.checked = false;
+  atualizarCursos();
+  card.querySelector('input').focus();
+});
+form.addEventListener('change', atualizarCursos);
+form.elements.idade.addEventListener('input', atualizarCursos);
+form.elements.origem.addEventListener('change', () => {
+  const outro = form.elements.origem.value === 'Outro';
+  campoOutro.hidden = !outro;
+  form.elements.origemOutro.required = outro;
+});
+const API = 'https://script.google.com/macros/s/AKfycbxeM3UC5cVvjSZ2nKUqCMBwcLVGkWEwkDt1ETYEwgqn_Tnd1rrpSZozQZ6w-FhyKby_4Q/exec';
+
+async function carregar() {
+  const carregando = document.querySelector('#carregando');
+  try {
+    const resposta = await fetch(API + '?api=pagina');
+    const dados = await resposta.json();
+    const doc = new DOMParser().parseFromString(dados.html, 'text/html');
+    document.querySelector('.cursos').replaceChildren(...[...doc.querySelector('.cursos').children].map(no => document.importNode(no, true)));
+    document.querySelector('#lote').textContent = doc.querySelector('legend + small').textContent;
+    const select = form.elements.origem;
+    for (const opcao of doc.querySelectorAll('select[name="origem"] option:not([value=""])')) select.append(new Option(opcao.textContent));
+    const logo = document.querySelector('.logo');
+    logo.src = doc.querySelector('.logo').getAttribute('src');
+    logo.hidden = false;
+    const arte = (doc.querySelector('style').textContent.match(/url\('(data:image[^']+)'\)/) || [])[1];
+    if (arte) document.querySelector('.art').style.backgroundImage = 'url("' + arte + '")';
+    form.querySelector('[type="submit"]').disabled = false;
+    atualizarCursos();
+  } catch (e) {
+    carregando.textContent = 'Não foi possível carregar os cursos. Recarregue a página.';
+  }
+}
+carregar();
+
+function celula(tag, valor) {
+  const elemento = document.createElement(tag);
+  elemento.textContent = valor;
+  return elemento;
+}
+
+function mostrarErro(mensagem, campo) {
+  erro.textContent = mensagem;
+  erro.hidden = false;
+  if (campo) campo.focus();
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  erro.hidden = true;
+  if (!form.checkValidity()) {
+    const invalido = form.querySelector(':invalid');
+    return mostrarErro('Preencha o campo "' + (invalido.closest('label') ? invalido.closest('label').firstChild.textContent.trim() : 'obrigatório') + '".', invalido);
+  }
+  const campos = new FormData(form);
+  const dados = Object.fromEntries(campos);
+  dados.cpf = dados.cpf.replace(/[. -]/g, '');
+  if (!cpfValido_(dados.cpf)) return mostrarErro('Informe um CPF válido do responsável.', form.elements.cpf);
+  const opcoes = turmasMarcadas();
+  if (!opcoes.length) {
+    return mostrarErro('Escolha a turma de pelo menos um curso.', form.querySelector('.curso input:not(:disabled)'));
+  }
+  dados.turmas = opcoes.map(opcao => opcao.value);
+  dados.engenharia = campos.has('engenharia');
+  const foraDaFaixa = opcoes.find(opcao => Number(dados.idade) < Number(opcao.dataset.min) ||
+    Number(dados.idade) > Number(opcao.dataset.max));
+  if (foraDaFaixa) {
+    return mostrarErro(foraDaFaixa.dataset.curso + ' é para alunos de ' + foraDaFaixa.dataset.min +
+      ' a ' + foraDaFaixa.dataset.max + ' anos.', form.elements.idade);
+  }
+  const origem = dados.origem === 'Outro' ? 'Outro: ' + dados.origemOutro : dados.origem;
+  const resumo = document.querySelector('#resumo-dados');
+  resumo.replaceChildren();
+  for (const [titulo, valor] of [
+    ['Aluno', dados.nome], ['Idade', dados.idade + ' anos'], ['Responsável', dados.responsavel],
+    ['CPF', '•••.•••.•••-' + dados.cpf.slice(-2)], ['Telefone', dados.telefone],
+    ['E-mail', dados.email], ['Conheceu por', origem], ['Observações', dados.observacoes]
+  ]) {
+    if (valor) resumo.append(celula('dt', titulo), celula('dd', valor));
+  }
+  document.querySelector('#resumo-cursos').replaceChildren(...opcoes.map(opcao =>
+    celula('li', opcao.value + (opcao.dataset.valor ? ' · ' + moeda.format(Number(opcao.dataset.valor) / 100) : ''))
+  ));
+  const total = opcoes.reduce((soma, opcao) => soma + Number(opcao.dataset.valor || 0), 0);
+  document.querySelector('#resumo-total').textContent = opcoes.every(opcao => opcao.dataset.valor)
+    ? 'Valor total: ' + moeda.format(total / 100) : 'Valor total a confirmar com a escola';
+  document.querySelector('#resumo-interesse').hidden = !dados.engenharia;
+  dadosRevisados = dados;
+  erroRevisao.hidden = true;
+  form.hidden = true;
+  revisao.hidden = false;
+  document.querySelector('#titulo-revisao').focus();
+});
+
+voltar.addEventListener('click', () => {
+  revisao.hidden = true;
+  form.hidden = false;
+  form.querySelector('[type="submit"]').focus();
+});
+
+botao.addEventListener('click', () => {
+  if (!dadosRevisados || botao.disabled) return;
+  erroRevisao.hidden = true;
+  botao.disabled = true;
+  voltar.disabled = true;
+  botao.textContent = 'Enviando…';
+  function falha(mensagem) {
+    botao.disabled = false;
+    voltar.disabled = false;
+    botao.textContent = 'Confirmar e enviar inscrição';
+    erroRevisao.hidden = false;
+    erroRevisao.textContent = mensagem;
+  }
+  fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({...dadosRevisados, pedido})})
+  .then(resposta => resposta.json())
+  .then(resultado => {
+    if (!resultado.ok) return falha(resultado.mensagem);
+    dadosRevisados = undefined;
+    form.reset();
+    revisao.hidden = true;
+    sucesso.hidden = false;
+    sucesso.focus();
+  }).catch(() => {
+    falha('Não foi possível confirmar o envio. Verifique a internet e tente novamente.');
+  });
+});
+
+document.querySelector('#nova').addEventListener('click', () => {
+  form.reset();
+  pedido = crypto.randomUUID();
+  campoOutro.hidden = true;
+  form.elements.origemOutro.required = false;
+  atualizarCursos();
+  sucesso.hidden = true;
+  form.hidden = false;
+  botao.disabled = false;
+  voltar.disabled = false;
+  botao.textContent = 'Confirmar e enviar inscrição';
+  form.elements.nome.focus();
+});
+</script>
+</body>
+</html>
