@@ -183,6 +183,28 @@ form.elements.origem.addEventListener('change', () => {
 });
 const API = 'https://script.google.com/macros/s/AKfycbxeM3UC5cVvjSZ2nKUqCMBwcLVGkWEwkDt1ETYEwgqn_Tnd1rrpSZozQZ6w-FhyKby_4Q/exec';
 
+function mostrarImagens(imagens) {
+  if (!imagens || !imagens.logo) return false;
+  const logo = document.querySelector('.logo');
+  logo.src = imagens.logo;
+  logo.hidden = false;
+  document.querySelector('.art').style.backgroundImage = 'url("' + imagens.arte + '")';
+  return true;
+}
+
+async function carregarImagens() {
+  let guardadas;
+  try { guardadas = JSON.parse(localStorage.getItem('imagens-ferias')); } catch (e) {}
+  if (mostrarImagens(guardadas)) return;
+  try {
+    const imagens = await fetch(API + '?api=imagens').then(resposta => resposta.json());
+    if (mostrarImagens(imagens)) {
+      try { localStorage.setItem('imagens-ferias', JSON.stringify({logo: imagens.logo, arte: imagens.arte})); } catch (e) {}
+    }
+  } catch (e) {}
+}
+carregarImagens();
+
 async function carregar() {
   const carregando = document.querySelector('#carregando');
   try {
@@ -193,11 +215,6 @@ async function carregar() {
     document.querySelector('#lote').textContent = doc.querySelector('legend + small').textContent;
     const select = form.elements.origem;
     for (const opcao of doc.querySelectorAll('select[name="origem"] option:not([value=""])')) select.append(new Option(opcao.textContent));
-    const logo = document.querySelector('.logo');
-    logo.src = doc.querySelector('.logo').getAttribute('src');
-    logo.hidden = false;
-    const arte = (doc.querySelector('style').textContent.match(/url\('(data:image[^']+)'\)/) || [])[1];
-    if (arte) document.querySelector('.art').style.backgroundImage = 'url("' + arte + '")';
     form.querySelector('[type="submit"]').disabled = false;
     atualizarCursos();
   } catch (e) {
