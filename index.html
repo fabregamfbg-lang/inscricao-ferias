@@ -122,7 +122,8 @@ const resumoEscolha = document.querySelector('#resumo-escolha');
 const campoOutro = document.querySelector('#campo-outro');
 const moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
 let dadosRevisados;
-let pedido = crypto.randomUUID();
+const novoPedido = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+let pedido = novoPedido();
 
 function cpfValido_(cpf) {
   if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -317,7 +318,7 @@ botao.addEventListener('click', () => {
 
 document.querySelector('#nova').addEventListener('click', () => {
   form.reset();
-  pedido = crypto.randomUUID();
+  pedido = novoPedido();
   campoOutro.hidden = true;
   form.elements.origemOutro.required = false;
   atualizarCursos();
